@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía del Huésped · Rutas y Restaurantes</title>
+  <style>
+    :root { --primary:#121e42; --teal:#0c6f86; --green:#2e7d4f; --bg:#f3f6fb; --card:#fff; --text:#1e293b; --muted:#526075; --border:#d8e2ec; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { background:linear-gradient(135deg,var(--primary),var(--teal)); color:#fff; padding:26px 16px; text-align:center; }
+    header h1 { margin:0 0 6px; font-size:1.5rem; }
+    header p { margin:0 0 16px; color:#dbeafe; font-size:0.95rem; }
+    .acciones { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:600; font-size:0.95rem; border:none; cursor:pointer; }
+    .btn-wa { background:var(--green); color:#fff; }
+    .btn-maps { background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.45); }
+    main { max-width:740px; margin:0 auto; padding:18px 14px 40px; }
+    .filtros { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .filtro { min-height:40px; padding:8px 15px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--primary); font-weight:600; cursor:pointer; }
+    .filtro.activo { background:var(--teal); color:#fff; border-color:var(--teal); }
+    .lista { display:grid; gap:14px; }
+    .tarjeta { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; box-shadow:0 2px 8px rgba(18,30,66,0.05); }
+    .meta { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.82rem; color:var(--teal); font-weight:700; margin-bottom:6px; }
+    .tarjeta h2 { margin:0 0 6px; font-size:1.12rem; color:var(--primary); }
+    .tarjeta p { margin:0 0 12px; color:var(--muted); font-size:0.95rem; }
+    .btn-ruta { background:#eaf5f8; color:var(--teal); min-height:40px; padding:8px 14px; font-size:0.9rem; }
+    .info { margin-top:22px; background:#fff; border-left:5px solid var(--teal); border-radius:10px; padding:14px 16px; font-size:0.93rem; }
+    footer { text-align:center; padding:18px; color:var(--muted); font-size:0.82rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="titulo"></h1>
+    <p id="subtitulo"></p>
+    <div class="acciones">
+      <a id="btn-wa" class="btn btn-wa" target="_blank" rel="noopener">WhatsApp Recepción</a>
+      <a id="btn-maps" class="btn btn-maps" target="_blank" rel="noopener">Nuestra ubicación</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="filtros">
+      <button class="filtro activo" data-cat="todos">Todo</button>
+      <button class="filtro" data-cat="rutas">Rutas</button>
+      <button class="filtro" data-cat="comer">Dónde comer</button>
+      <button class="filtro" data-cat="ver">Imprescindibles</button>
+    </div>
+    <section id="lista" class="lista"></section>
+    <section class="info">
+      <strong>Información útil del alojamiento</strong><br>
+      <span id="wifi"></span><br>
+      Check-out: <strong>12:00 h</strong> · Urgencias 24 h: <strong>112</strong>
+    </section>
+  </main>
+
+  <footer>Guía digital del huésped · Lista para código QR</footer>
+
+  <script>
+    // ===============================================================
+    // EDITA AQUÍ LOS DATOS DE TU NEGOCIO (solo cambia los textos)
+    // ===============================================================
+    const DATOS_NEGOCIO = {
+      nombre: "Guía del Huésped · Montaña de León",
+      subtitulo: "Nuestras rutas favoritas y sitios para comer cerca",
+      whatsapp: "34600000000", // 34 + tu número de 9 cifras sin espacios
+      mapsNegocio: "https://maps.google.com/?q=Leon,Espana",
+      wifi: "Red Wi-Fi: Invitados_CasaRural · Clave: Bienvenidos2026",
+      elementos: [
+        {
+          categoria: "rutas",
+          etiqueta: "Ruta fácil · 1 h 30 min",
+          titulo: "Senda del Hayedo y Mirador del Valle",
+          distancia: "A 10 min en coche",
+          descripcion: "Paseo circular muy bonito y apto para familias. Llevar agua y calzado cómodo.",
+          maps: "https://maps.google.com/?q=Hoces+de+Vegacervera+Leon"
+        },
+        {
+          categoria: "rutas",
+          etiqueta: "Ruta media · 3 h",
+          titulo: "Cañón y Puentes Históricos",
+          distancia: "A 18 min en coche",
+          descripcion: "Vistas espectaculares de la montaña leonesa. Ideal por la mañana.",
+          maps: "https://maps.google.com/?q=Valporquero+Leon"
+        },
+        {
+          categoria: "comer",
+          etiqueta: "Cocina casera",
+          titulo: "Mesón El Fogón de la Plaza",
+          distancia: "A 5 min a pie",
+          descripcion: "Cecina de León, croquetas caseras y cocido los fines de semana. Mejor reservar.",
+          maps: "https://maps.google.com/?q=Barrio+Humedo+Leon"
+        },
+        {
+          categoria: "comer",
+          etiqueta: "Tapas y vinos DO León",
+          titulo: "Taberna La Bodeguilla",
+          distancia: "A 8 min a pie",
+          descripcion: "Vinos Prieto Picudo y Mencía con tapa incluida. Opciones sin gluten.",
+          maps: "https://maps.google.com/?q=Leon+Espana"
+        },
+        {
+          categoria: "ver",
+          etiqueta: "Imprescindible",
+          titulo: "Casco Histórico y Mercado Local",
+          distancia: "A 12 min en coche",
+          descripcion: "Mercado tradicional los sábados con miel, quesos y embutidos artesanales.",
+          maps: "https://maps.google.com/?q=Catedral+de+Leon"
+        }
+      ]
+    };
+
+    // --- Lógica automática (no hace falta tocar nada debajo) ---
+    document.getElementById("titulo").textContent = DATOS_NEGOCIO.nombre;
+    document.getElementById("subtitulo").textContent = DATOS_NEGOCIO.subtitulo;
+    document.getElementById("wifi").textContent = DATOS_NEGOCIO.wifi;
+    document.getElementById("btn-wa").href = "https://wa.me/" + DATOS_NEGOCIO.whatsapp + "?text=" + encodeURIComponent("Hola, escribo desde la Guía QR:");
+    document.getElementById("btn-maps").href = DATOS_NEGOCIO.mapsNegocio;
+
+    const lista = document.getElementById("lista");
+    function pintar(cat) {
+      const items = cat === "todos" ? DATOS_NEGOCIO.elementos : DATOS_NEGOCIO.elementos.filter(e => e.categoria === cat);
+      lista.innerHTML = items.map(it =>
+        `<article class="tarjeta">
+          <div class="meta"><span>${it.etiqueta}</span><span>${it.distancia}</span></div>
+          <h2>${it.titulo}</h2>
+          <p>${it.descripcion}</p>
+          <a class="btn btn-ruta" target="_blank" rel="noopener" href="${it.maps}">Cómo llegar (Google Maps)</a>
+        </article>`
+      ).join("");
+    }
+    document.querySelectorAll(".filtro").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filtro").forEach(b => b.classList.remove("activo"));
+        btn.classList.add("activo");
+        pintar(btn.dataset.cat);
+      });
+    });
+    pintar("todos");
+  </script>
+</body>
+</html>
